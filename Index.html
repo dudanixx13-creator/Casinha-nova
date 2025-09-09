@@ -1,0 +1,269 @@
+270
+<! DOCTYPE html>
+<HTML Língua="pt-BR">
+<Cabeça>
+<Meta Conjunto de caracteres="UTF-8">
+<Meta nome="Viewport"Conteúdo="largura=largura do dispositivo, escala inicial=1.0">
+<título>Lista da Casa Nova</título>
+<ESTILO>
+:Raiz{
+  --bg:#fff;
+  --painel:#d1d1d1;
+  --texto:#222;
+  --silenciado:#555;
+  --primário:#cfa66b;
+  --perigo:#e74c3c;
+  --raio:12Px;
+  --sombra:0 4Px 12Px Rgba(0,0,0,.2);
+}
+Corpo{
+  Margem:0;
+  Família de fontes: "Inter",Sistema-ui,sem serifa;
+  Fundo: Var(--bg);
+  cor: Var(--texto);
+}
+Cabeçalho{
+  Acolchoamento:16Px;
+  Fundo: Var(--painel);
+  Posição:pegajoso;
+  topo:0;
+  índice z:10;
+  sombra de caixa: Var(--sombra);
+}
+H1{Margem:0;Tamanho da fonte:1.3Rem;}
+.Barra de Ferramentas{margem-top:10Px;Exibir:Flex;Gap:8Px;Flex-wrap:embrulhar;}
+.Btn{
+  Acolchoamento:8Px 14Px;
+  Fronteira:nenhum;
+  raio de fronteira:Var(--raio);
+  Fundo: Var(--primário);
+  cor:#fff;
+  Cursor:Ponteiro;
+}
+.Btn.Secundário{Fundo:#999;}
+.Btn.perigo{Fundo: Var(--perigo);}
+.Seção{Margem:20PxAuto;Largura máxima:1000Px;}
+.Seção H2{
+  Margem:0;Acolchoamento:12Px 16Px;
+  Fundo: Var(--painel);
+  raio de fronteira:Var(--raio);
+  Cursor:Ponteiro;
+}
+.Grade{
+  Exibir:grade;
+  Gap:16Px;
+  Acolchoamento:16Px;
+}
+@mídia(largura mínima:700Px){.Grade{Grid-template-columns:Repetir(2,1fr);}}
+.Cartão{
+  Fundo:Var(--painel);
+  raio de fronteira:Var(--raio);
+  Acolchoamento:12Px;
+  sombra de caixa:Var(--sombra);
+  Exibir:Flex;
+  Direção flexível:coluna;
+  Gap:10Px;
+  Posição:relativo;
+}
+.Cartão imagem{
+  Largura:100%;
+  Altura:160Px;
+  Ajuste do objeto:cobertura;
+  raio de fronteira:Var(--raio);
+  Fundo:#CCC;
+}
+.Cartão H3{Margem:0;Tamanho da fonte:1Rem;}
+.Meta{Tamanho da fonte:.9Rem;cor:Var(--silenciado);}
+.Ações{Exibir:Flex;Gap:6Px;Flex-wrap:embrulhar;margem-top:6Px;}
+a.link{cor:Var(--primário);Decoração de texto:nenhum;Tamanho da fonte:.9Rem;}
+.Caixa de seleção{Posição:absoluto;topo:10Px;Direitos:10Px;}
+Diálogo{
+  Fronteira:nenhum;raio de fronteira:Var(--raio);Acolchoamento:20Px;Fundo:Var(--painel);cor:Var(--texto);
+  Largura máxima:400Px;
+}
+Entrada,Área de texto,Selecionar{
+  Acolchoamento:8Px 10Px;
+  raio de fronteira:Var(--raio);
+  Fronteira:1PxSólido#999;
+  Fundo:#fff;cor:#222;Largura:100%;
+}
+</ESTILO>
+</Cabeça>
+<Corpo>
+
+<Cabeçalho>
+<H1>🏡 Lista da Casa Nova</H1>
+<Div Aula="Barra de Ferramentas">
+  <Botão Aula="Btn"Id="AddBtn">➕ Adicionar item</Botão>
+  <Botão Aula="btn secundário"Id="ExportBtn">Exportar</Botão>
+  <Rótulo Aula="btn secundário">Importar<Entrada Id="ImportarArquivo"tipo="Arquivo"escondido></Rótulo>
+  <Botão Aula="perigo btn"Id="resetBtn">Zerar</Botão>
+</Div>
+</Cabeçalho>
+
+<Principal Id="Seções"></Principal>
+
+<Diálogo Id="ItemDlg">
+<Formulário Id="Item de formulário"ESTILO="display:grid;gap:10px">
+  <H3 Id="dlgTitle">Novo item</H3>
+  <Entrada Id="f_nome"Espaço reservado="Nome"Obrigatório>
+  <Selecionar Id="f_room">
+    <Opção>Sala</Opção><Opção>Quarto</Opção><Opção>Cozinha</Opção><Opção>Lavanderia</Opção>
+  </Selecionar>
+  <Entrada Id="f_preço"Espaço reservado="Valor (R$)">
+  <Entrada Id="f_link"Espaço reservado="Link do produto">
+  <Entrada Id="F_img"tipo="Arquivo"Aceitar="imagem/*">
+  <Área de texto Id="f_notas"Linhas="3"Espaço reservado="Notas"></Área de texto>
+  <menu ESTILO="display:flex;gap:10px;justify-content:flex-end">
+    <Botão Aula="btn secundário"Valor="CANCELAR">Cancelar</Botão>
+    <Botão Aula="Btn"tipo="enviar">Salvar</Botão>
+  </menu>
+</Formulário>
+</Diálogo>
+
+<Roteiro>
+Const Chave="casa_lista_v4";
+deixar Itens=JSON.analisar(Armazenamento local.obter item(Chave)||"[]");
+deixar Chave do proprietário=Armazenamento local.obter item("chave do proprietário")||NULL;
+deixar podeEditar=Falso;
+
+// Configurar chave de acesso
+Função Acesso init(){
+  se(!Chave do proprietário){
+    Const Chave=Prompt("Crie sua chave de acesso (só você pode editar):");
+    se(!Chave){Alerta("Chave necessária!"); Devolução Acesso init();}
+    Armazenamento local.definir item("chave do proprietário",Chave);
+    Chave do proprietário=Chave;
+    podeEditar=Verdadeiro;
+  } outro(a) {
+    Const Chave=Prompt("Digite sua chave de acesso ou deixe vazia para visualização:");
+    se(Chave===Chave do proprietário){podeEditar=Verdadeiro; Alerta("Modo de edição habilitado.");}
+    outro(a){podeEditar=Falso; Alerta("Modo visualização apenas.");}
+  }
+}
+Acesso init();
+
+Função salvar(){Armazenamento local.definir item(Chave,JSON.Stringify(Itens));}
+Função Br(V){Devolução V?V.toLocaleString("pt-BR",{ESTILO:"moeda",Atual:"BRL"}):"";}
+
+Função Render(){
+  Const Quartos=["Sala","Quarto","Cozinha","Lavandaria"];
+  Const SecWrap=documento.getElementById("Seções");
+  SecWrap.HTML interno="";
+  Para(Const R de Quartos){
+    Const segundo=documento.criar elemento("Seção");
+    segundo.Nome da classe="Seção";
+    segundo.HTML interno=`<h2 onclick="this.nextElementSibling.toggleAttribute('hidden')">${R}</h2><div class="grid"></div>`;
+    Const Grade=segundo.QuerySelector(".grade");
+    Const Seu=Itens.filtro(eu=>eu.Quarto===R);
+    Para(Const isso de Seu){
+      Const Cartão=documento.criar elemento("div");
+      Cartão.Nome da classe="cartão";
+      Const ImgTag=isso.imagem?`<img src="${isso.imagem}" alt="">`:"";
+      Const Caixa de seleção=`<label class="checkbox"><input type="checkbox"${isso.Comprado?"Verificador":""} ${podeEditar?"":"Desacitado"}Data-id="${isso.Id}">✔</etiqueta>`;
+      Cartão.HTML interno=`
+        ${ImgTag}
+<h3>${isso.nome}</h3>
+<div class="meta">${isso.preço?Br(isso.preço):""}</div>
+        ${isso.Anotações?`<div class="meta">${isso.Anotações}</div>`:""}
+        ${isso.link?`<a class="link" href="${isso.link}" target="_blank">🔗 Ver no site</a>`:""}
+        ${podeEditar?`<div class="ações">
+<button class="btn secundário" data-act="edit" data-id="${isso.Id}">Editar</botão>
+<button class="btn danger" data-act="del" data-id="${isso.Id}">Excluir</botão>
+</div>`:""}
+`;
+      Cartão.HTML interno+=Caixa de seleção;
+      Grade.ApendChild(Cartão);
+    }
+    SecWrap.ApendChild(segundo);
+  }
+  Ligar();
+}
+
+Função Ligar(){
+  documento.querySelectorAll("[id de dados]").para cada(o=>{
+    se(o.tipo==="caixa de seleção"){
+      o.em mudança=e=>{
+        Const Id=e.Target.Conjunto de Dados.Id;
+        Const isso=Itens.Encontrar(eu=>eu.Id===Id);
+        isso.Comprado=e.Target.verificado; salvar(); Render();
+      }
+    }
+  });
+  documento.querySelectorAll("[ato de dados]").para cada(Btn=>{
+    Btn.OnClick=e=>{
+      Const Id=Btn.Conjunto de Dados.Id;
+      se(Btn.Conjunto de Dados.AGIR==="editar") OpenModal(Itens.Encontrar(eu=>eu.Id===Id));
+      se(Btn.Conjunto de Dados.AGIR==="do"){Itens=Itens.filtro(eu=>eu.Id! ==Id); salvar(); Render();}
+    }
+  });
+}
+
+Função OpenModal(Item=NULL){
+  documento.getElementById("DlgTitle").TextoConteúdo=Item?"Editar item":"Novo item";
+  f_nome.Valor=Item?.nome||"";
+  f_room.Valor=Item?.Quarto||"Sala";
+  f_preço.Valor=Item?.preço||"";
+  f_link.Valor=Item?.link||"";
+  f_notas.Valor=Item?.Anotações||"";
+  F_img.Valor="";
+  ItemDlg.Mostrar Modal();
+}
+
+Item de formulário.OnSubmit=Função(e){
+  e.Prevenir o padrão();
+  Const Arquivo=F_img.Arquivos[0];
+  se(Arquivo){
+    Const Leitor=novo Leitor de Arquivos();
+    Leitor.Carga=()=>{Salvar Item(Leitor.Resultado);}
+    Leitor.readAsDataURL(Arquivo);
+  } outro(a) Salvar Item("");
+};
+
+Função Salvar Item(imagem){
+  deixar Item=NULL;
+  Const existente=Itens.Encontrar(eu=>eu.nome===f_nome.Valor && eu.Quarto===f_room.Valor);
+  se(existente){Item=existente;}
+  se(Item){
+    Item.nome=f_nome.Valor;
+    Item.Quarto=f_room.Valor;
+    Item.preço=Número(f_preço.Valor.Substituir(",","."));
+    Item.link=f_link.Valor;
+    Item.imagem=imagem||Item.imagem||"";
+    Item.Anotações=f_notas.Valor;
+  } outro(a) {
+    Itens.empurrar({
+      Id:Cripto.RandomUUID(),
+      nome:f_nome.Valor,
+      Quarto:f_room.Valor,
+      preço:Número(f_preço.Valor.Substituir(",",".")||0),
+      link:f_link.Valor,
+      imagem:imagem||"",
+      Anotações:f_notas.Valor,
+      Comprado:Falso
+    });
+  }
+  salvar(); ItemDlg.FECHAR(); Render();
+}
+
+// Barra de Ferramentas
+AddBtn.OnClick=()=>{se(podeEditar)OpenModal(); outro(a) Alerta("Só leitura!")};
+resetBtn.OnClick=()=>{se(podeEditar && Confirmar("Apagar tudo?")){Itens=[];salvar();Render();}};
+ExportBtn.OnClick=()=>{
+  Const Blob=novo Blob([JSON.Stringify(Itens)],{tipo:"aplicativo/json"});
+  Const a=documento.criar elemento("A");
+  a.href=URL.createObjectURL(Blob);
+  a.download="Casa.json"; a.Clique();
+};
+ImportarArquivo.em mudança=e=>{
+  se(!podeEditar){Alerta("Sem permissão para importar!"); Devolução;}
+  Const F=e.Target.Arquivos[0]; se(!F)Devolução;
+  Const fr=novo Leitor de Arquivos();
+  fr.Carga=()=>{Itens=JSON.analisar(fr.Resultado);salvar();Render();};
+  fr.Leia como texto(F);
+};
+
+Render();
+</Roteiro>
+</Corpo>
+</HTML>
